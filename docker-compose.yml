@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: claimvoice
+      POSTGRES_PASSWORD: claimvoice
+      POSTGRES_DB: claimvoice
+    ports:
+      # Host port 5433 by default: a Homebrew/system Postgres commonly owns
+      # 5432 on 127.0.0.1, and because it binds loopback specifically while
+      # Docker binds 0.0.0.0, the host one silently wins every `localhost`
+      # connection. The symptom is confusing — the container is healthy and
+      # seeds fine, but the host connects to a different database.
+      # Override with POSTGRES_HOST_PORT if 5433 is also taken.
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./packages/claims/sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claimvoice -d claimvoice"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  claims:
+    build:
+      context: .
+      dockerfile: packages/claims/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://claimvoice:claimvoice@postgres:5432/claimvoice
+      CLAIMS_SEED_ON_STARTUP: "true"
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

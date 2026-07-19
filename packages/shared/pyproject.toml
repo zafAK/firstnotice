@@ -1,0 +1,16 @@
+[project]
+name = "claimvoice-shared"
+version = "0.1.0"
+description = "Pydantic models shared across ClaimVoice packages"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/claimvoice_shared"]
