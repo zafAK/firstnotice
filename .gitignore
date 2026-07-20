@@ -1,14 +1,41 @@
+# --- Secrets ---------------------------------------------------------------
+# Ignore every .env variant (.env, .env.local, .env.groq, .env.production, …)
+# but keep the checked-in template. The negation must come after the glob.
+.env
+.env.*
+!.env.example
+
+# Defense in depth: never commit raw key material, whatever it's named. If a
+# real credential file legitimately belongs in the repo (it rarely does),
+# force-add it deliberately with `git add -f`.
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+service-account*.json
+
+# --- Python ----------------------------------------------------------------
 __pycache__/
 *.py[cod]
 .venv/
-.env
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 *.egg-info/
 dist/
 build/
+
+# --- Node / frontend (Phase 5+) --------------------------------------------
 node_modules/
 
+# --- Editors / OS ----------------------------------------------------------
+.DS_Store
+.idea/
+
+# --- Build output ----------------------------------------------------------
 # Rendered policy PDFs are build output; the Markdown sources are the truth.
 packages/claims/seed/policy_docs_pdf/

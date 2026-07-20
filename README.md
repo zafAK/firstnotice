@@ -89,7 +89,10 @@ All variables live in `.env` (see `.env.example`).
 
 | Variable | Default | Notes |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | — | Required for the REPL. Not needed for tests. |
+| `LLM_PROVIDER` | `anthropic` | `anthropic` (the real target) or `groq` (dev stand-in). |
+| `ANTHROPIC_API_KEY` | — | Required when `LLM_PROVIDER=anthropic`. Not needed for tests. |
+| `GROQ_API_KEY` | — | Required when `LLM_PROVIDER=groq`. |
+| `GROQ_MODEL` | `openai/gpt-oss-120b` | Groq's tool-use models; part of `agent_version`. |
 | `DEEPGRAM_API_KEY` | — | Phase 5 (voice). |
 | `CARTESIA_API_KEY` | — | Phase 5 (voice). |
 | `VOYAGE_API_KEY` | — | Phase 2 (RAG embeddings). |
@@ -103,6 +106,28 @@ All variables live in `.env` (see `.env.example`).
 | `EVAL_RUNS_PER_SCENARIO` | `5` | Phase 3. |
 | `COMPREHENSION_FAILURE_THRESHOLD` | `3` | Consecutive unintelligible turns before escalating. |
 | `STT_CONFIDENCE_FLOOR` | `0.6` | At or below this counts as a failure. |
+
+---
+
+## Running against Groq instead of Anthropic
+
+To develop before an Anthropic key is available:
+
+```bash
+# in .env
+LLM_PROVIDER=groq
+GROQ_API_KEY=gsk_...
+```
+
+Then `make repl` runs the same brain against a Groq model. Nothing else changes —
+the state machine, tools, and guardrails never see a provider type.
+
+**This is a development aid, not an eval backend.** Groq serves open models whose
+tool-calling reliability is well below Claude's, and this agent leans on tool
+calls for every state write, so a Groq run tells you the plumbing works but
+nothing trustworthy about agent quality. `agent_version` embeds the model ID, so
+the Phase 3 regression diff can never silently compare a Groq run against a Claude
+baseline — but don't record one as a baseline in the first place.
 
 ---
 
